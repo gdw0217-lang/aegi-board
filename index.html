@@ -549,7 +549,7 @@ async function showSched() {
   const pend = chs.flatMap(c => (c.pending || []).map(s => ({ ...s, c }))).sort((a, b) => a.at.localeCompare(b.at));
   view.innerHTML = `<div class="grid kpis3">${kpis}</div>
   <section class="card" style="margin-top:12px">
-    <h2>예약표 현황 — 하루 3칸 05:20 · 11:20 · 17:20</h2><p class="desc">오늘부터 일주일 · 유튜브에 실제로 있는 편 + 작업 스케줄러의 예약 대기(영상은 다 됐고 칸 1시간 전 자동 업로드) · 갱신 ${esc(D.updated.slice(5))}</p>
+    <h2>예약표 현황 — 하루 3칸 05:20 · 11:20 · 17:20 (+ 추가 칸)</h2><p class="desc">오늘부터 일주일 · 유튜브에 실제로 있는 편 + 작업 스케줄러의 예약 대기(영상은 다 됐고 칸 1시간 전 자동 업로드) · 갱신 ${esc(D.updated.slice(5))}</p>
     ${firstToday > 0 ? `<div class="tools" style="margin:0 0 10px"><button class="tab" id="schOld">${schOld ? "어제 칸 접기" : "어제 칸도 보기"}</button></div>` : ""}
     <div class="sch"><table><thead><tr><th class="tm">칸</th>${chs.map(c => `<th>${esc(c.name)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
     <div class="sch-legend"><span><i style="background:var(--chip)"></i>공개됨(조회수)</span><span><i style="background:rgba(42,120,214,0.18)"></i>✓ 유튜브 예약됨 — 공개 시각이 걸린 편</span>
