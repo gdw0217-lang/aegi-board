@@ -527,7 +527,7 @@ async function showSched() {
     for (const c of chs) {
       const x = r[c.prof] || { kind: "빈 칸" };
       if (!r.past && x.kind === "빈 칸") empty[c.prof] = (empty[c.prof] || 0) + 1;
-      if (!r.past && x.kind !== "빈 칸" && !next[c.prof]) next[c.prof] = r.day + " " + r.slot;
+      if (!r.past && x.kind !== "빈 칸" && x.kind !== "칸 아님" && !next[c.prof]) next[c.prof] = r.day + " " + r.slot;
     }
     if (firstToday > 0 && i < firstToday && !schOld) return;
     if (r.day !== lastDay) { rows += `<tr class="day"><td colspan="${chs.length + 1}">${esc(r.day)}${r.day === today ? " (오늘)" : ""}</td></tr>`; lastDay = r.day; }
@@ -535,7 +535,8 @@ async function showSched() {
     rows += `<tr class="${r.past ? "past" : ""}${nowCls}"><td class="tm"><b>${esc(r.slot)}</b>${nowCls ? `<span>다음 칸</span>` : ""}</td>`;
     for (const c of chs) {
       const x = r[c.prof] || { kind: "빈 칸" };
-      if (x.kind === "빈 칸") { rows += `<td>${r.past ? "<span class='dim'>–</span>" : `<div class="cell c-empty"><div class="k">빈 칸</div></div>`}</td>`; continue; }
+      if (x.kind === "칸 아님") { rows += "<td><span class='dim'>·</span></td>"; continue; }
+      if (x.kind === "빈 칸") { rows +=`<td>${r.past ? "<span class='dim'>–</span>" : `<div class="cell c-empty"><div class="k">빈 칸</div></div>`}</td>`; continue; }
       const meta = [x.key, x.views != null ? fmt(x.views) + "회" : ""].filter(Boolean).map(esc).join(" · ");
       rows += `<td><div class="cell ${CLS[x.kind] || ""}"><div class="k">${esc(LAB[x.kind] || x.kind)}</div>${esc(x.title || "(제목 미정)")}${meta ? `<div class="m">${meta}</div>` : ""}${x.fmt ? `<div style="margin-top:3px">${fmtTag(x.fmt, x.made)}</div>` : ""}</div></td>`;
     }
