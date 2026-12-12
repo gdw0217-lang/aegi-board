@@ -233,17 +233,57 @@ dialog::backdrop { background: rgba(0,0,0,0.45); }
 .hb .wall span { position: absolute; bottom: -16px; left: 3px; font-size: 11px; color: var(--ink2); white-space: nowrap; }
 .hb .track { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--page); font-size: 12px; padding: 5px 8px; border-radius: 6px; display: none; z-index: 9; white-space: nowrap; }
+
+/* 12/12 다듬기 — 머리띠 고정·오늘 편 카드·예약표 정리 */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); margin: 0 -16px 14px; padding: 10px 16px 8px; border-bottom: 1px solid var(--ring); }
+.top header { margin: 0 0 8px; align-items: center; }
+.top .tabs { margin: 0; scrollbar-width: none; } .top .tabs::-webkit-scrollbar { display: none; }
+h1 { display: flex; align-items: center; gap: 8px; }
+h1::before { content: ""; width: 10px; height: 22px; border-radius: 4px; background: linear-gradient(180deg, var(--s1), var(--s3)); }
+.upd { display: inline-flex; align-items: center; gap: 6px; background: var(--chip); border-radius: 999px; padding: 3px 10px; font-variant-numeric: tabular-nums; }
+.upd i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); } .upd.old i { background: var(--warn); }
+.tab { transition: background .12s, color .12s, border-color .12s; }
+.tab:hover { border-color: var(--axis); color: var(--ink); }
+.tab.off { opacity: .55; font-weight: 500; }
+.card { box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+.kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 980px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { position: relative; overflow: hidden; }
+.kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--s1); opacity: .7; }
+.kpi .val { font-variant-numeric: tabular-nums; }
+.now-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.nc { border: 1px solid var(--grid); border-radius: 12px; padding: 10px 12px; cursor: pointer; background: var(--surface); transition: border-color .12s, transform .12s; min-width: 0; }
+.nc:hover { border-color: var(--s1); transform: translateY(-1px); }
+.nc .h { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.nc .t { font-weight: 600; font-size: 13.5px; line-height: 1.35; margin: 4px 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
+.nc .v { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.nc .v small { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.nc .g { font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.nc .mt { height: 5px; border-radius: 3px; background: var(--chip); margin-top: 8px; overflow: hidden; }
+.nc .mt b { display: block; height: 100%; border-radius: 3px; background: var(--s1); }
+.nc.pass .mt b { background: var(--good); } .nc.zero { border-color: var(--crit); } .nc.zero .v { color: var(--crit); }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--ink2); }
+.pill.up { color: var(--good-ink); } .pill.bad { color: var(--crit); background: var(--badbg); } .pill.ok { color: var(--good-ink); background: rgba(12,163,12,0.10); }
+.sch .c-empty { border: 1px dashed var(--crit); color: var(--crit); background: var(--badbg); }
+.sch .cell { cursor: default; } .sch .cell[data-id] { cursor: pointer; } .sch .cell[data-id]:hover { outline: 1px solid var(--s1); }
+.sch tr.day td { position: sticky; left: 0; font-size: 13.5px; padding: 8px 10px; }
+.sch tr.day.today td { color: var(--s1); }
+.note { line-height: 1.6; }
+@media (max-width: 720px) { .top { margin: 0 -12px 12px; padding: 8px 12px 6px; } h1 { font-size: 17px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="top">
   <header>
     <h1>애기입장 계열 보드</h1>
     <span class="upd" id="upd"></span>
   </header>
   <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
   <main id="view"></main>
-  <p class="note">조회·좋아요·댓글은 매시 :17 기록(views_ts)으로 매시 :22에 갱신합니다. 평균 시청률·끝까지 본 %·유입·검색어·시청자는 유튜브 분석 데이터라 하루 한 번 받고, 원래 1~2일 늦게 들어옵니다(최근 영상은 '-'). 벽 기준: 1,200 근처에서 멈추는 벽, 2,000 넘으면 벽 넘음 · Y 판정 6시간 2,000+ → 24시간 1만+ → 72시간 10만+.</p>
+  <p class="note">조회·좋아요·댓글은 30분마다(매시 정각·30분) 갱신합니다 — 이 화면도 새 데이터가 올라오면 저절로 바뀝니다. 평균 시청률·끝까지 본 %·유입·검색어·시청자는 유튜브 분석 데이터라 하루 한 번 받고, 원래 1~2일 늦게 들어옵니다.</p>
   <p class="note">채널 세 곳(애기입장 · 외국인시점 · 댕냥입장) 운영 확인용. '분석' 탭은 팀장이 쓴 진단 문서(research/analytics 최신본)입니다. 방식(이름 앞 날짜 = 고치거나 점검한 날): <span class="fmt anal">11/26 분석 반영</span> 댕냥 AI 해설 첫 문장만+원래 소리·애기 첫 1초 상대+질문 첫 자막·외국인 친절·보답 소재 · <span class="fmt fix">✓ 11/25 점검 소재</span> 소재 기준 바꿈 · <span class="fmt fix">✓ 11/21 벽 수리</span> 위 제목을 결과 직전에서 끊기·0초 얼굴 크게·0초부터 소리 · <span class="fmt new">11/20 새 꼴</span> · <span class="fmt old">11/19 진단 반영 · 11/18 첫판</span> 예전 꼴. <b>만듦</b> = 그 영상 파일을 마지막으로 렌더한 때.</p>
 </div>
 <dialog id="dlg"></dialog>
@@ -274,14 +314,16 @@ function mk(el, cfg) { const c = new Chart(el, cfg); charts.push(c); return c; }
 
 async function load() {
   const idx = await (await fetch("data/index.json?" + Date.now())).json();
-  $("#upd").textContent = "갱신 " + idx.updated.replace("T", " ").slice(0, 16);
+  setUpd(idx.updated);
   const tabs = $("#tabs");
-  idx.channels.forEach((c, i) => {
+  const OFF = ["daengnyang"];   // 12/1 접은 채널 — 탭은 맨 뒤로, 흐리게
+  const addCh = c => {
     const b = document.createElement("button");
-    b.className = "tab"; b.role = "tab"; b.textContent = c.name; b.dataset.p = c.profile;
+    b.className = "tab" + (OFF.includes(c.profile) ? " off" : ""); b.role = "tab"; b.textContent = c.name + (OFF.includes(c.profile) ? " (접음)" : ""); b.dataset.p = c.profile;
     b.onclick = () => show(c.profile);
     tabs.appendChild(b);
-  });
+  };
+  idx.channels.filter(c => !OFF.includes(c.profile)).forEach(addCh);
   // 분석 탭은 index.json(dash_build.py 가 덮어씀)에 넣지 않고 여기서 고정으로 붙인다
   const rb = document.createElement("button");
   rb.className = "tab"; rb.role = "tab"; rb.textContent = "예약표"; rb.dataset.p = SCHED;
@@ -295,6 +337,7 @@ async function load() {
   ab.className = "tab"; ab.role = "tab"; ab.textContent = "분석"; ab.dataset.p = ANALYSIS;
   ab.onclick = () => show(ANALYSIS);
   tabs.appendChild(ab);
+  idx.channels.filter(c => OFF.includes(c.profile)).forEach(addCh);
   let start = idx.channels[0].profile;
   try { start = localStorage.getItem("ab-tab") || start; } catch (e) {}
   start = new URLSearchParams(location.search).get("tab") || start;
@@ -302,6 +345,21 @@ async function load() {
 }
 
 const ANALYSIS = "analysis", DISLIKE = "dislike", SCHED = "schedule";
+let lastUpd = null;
+function setUpd(u) {   // 갱신 시각 + 다음 갱신(정각·30분) 표시, 40분 넘게 안 바뀌면 노란 점
+  lastUpd = u;
+  const t = new Date(u), n = new Date(), nx = new Date(n); nx.setSeconds(0, 0); nx.setMinutes(n.getMinutes() < 30 ? 30 : 60);
+  const hm = x => String(x.getHours()).padStart(2, "0") + ":" + String(x.getMinutes()).padStart(2, "0");
+  const el = $("#upd"); el.className = "upd" + ((n - t) / 60000 > 40 ? " old" : "");
+  el.innerHTML = `<i></i>${hm(t)} 갱신 · 다음 ${hm(nx)}쯤`; el.title = u.replace("T", " ").slice(0, 16);
+}
+setInterval(async () => {   // 3분마다 새 데이터가 올라왔는지 확인 → 올라왔으면 지금 탭만 다시 그림(창이 열려 있을 땐 건너뜀)
+  try {
+    const idx = await (await fetch("data/index.json?" + Date.now())).json();
+    if (idx.updated !== lastUpd) { if ($("#dlg").open) return; data = {}; setUpd(idx.updated); const t = document.querySelector('.tab[aria-selected="true"]'); if (t) show(t.dataset.p); }
+    else setUpd(lastUpd);
+  } catch (e) {}
+}, 180000);
 async function show(p) {
   try { localStorage.setItem("ab-tab", p); } catch (e) {}
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.p === p));
@@ -331,14 +389,16 @@ function render() {
     <div class="card kpi"><div class="lab">구독자</div><div class="val">${fmt(d.channel.subs)}</div><div class="sub">1천 회당 ${(d.channel.subs / Math.max(1, d.channel.views) * 1000).toFixed(2)}명</div></div>
     <div class="card kpi"><div class="lab">최근 7일 편당 24시간 조회</div><div class="val">${short(med(v7.map(v => v.v24)))}</div><div class="sub">중앙값 · ${v7.length}편</div></div>
   </div>
+  ${nowCards(d)}
   <section class="card">
     <h2>벽 단계</h2><p class="desc">지금 조회 구간 · 공개 6시간 전은 '시험 중' · 최근 6시간에 3% 이상 늘면 '성장 중'(지금 ${moving}편)</p>
     <div class="bands">${BANDS.map(([b, c]) => `<div class="band"><div class="t"><i style="background:var(${c})"></i>${b}</div><div class="n">${counts[b]}</div></div>`).join("")}</div>
   </section>
   <section class="card">
     <h2>편별 조회수 (위가 최근 공개)</h2><p class="desc">한눈에 보기 · 점선 = 벽 넘음 기준 · 줄을 누르면 그 편 자세히</p>
-    <div class="legend"><span><i style="background:var(--s3)"></i>✓ 11/21 벽 수리 뒤 판(11/21·11/25·11/26)</span><span><i style="background:var(--s1)"></i>11/20 이전 판</span></div>
+    <div class="legend"><span><i style="background:var(--s3)"></i>벽 넘음(${fmt(d.pass || 2000)}+)</span><span><i style="background:var(--r250)"></i>아직 못 넘음</span><span><i style="background:var(--crit)"></i>노출 0</span></div>
     ${bars(d)}
+    ${V.length > 20 ? `<div class="tools" style="margin:10px 0 0;justify-content:center"><button class="tab" id="barAll">${window._barAll ? "최근 20편만 보기" : `전체 ${V.length}편 보기`}</button></div>` : ""}
   </section>
   <div class="grid two">
     <div class="card"><h2>시간당 조회</h2><p class="desc">최근 7일 · 채널 전체 · 기록 사이 증가를 시간당으로</p><div class="chart"><canvas id="cHour"></canvas></div></div>
@@ -387,7 +447,19 @@ function render() {
     g.onmousemove = e => showTip(e, `${esc(g.dataset.t)}<br><b>${(+g.dataset.v).toLocaleString("ko-KR")}회</b> · ${g.dataset.p} 공개${g.dataset.k ? " · " + g.dataset.k : ""}`);
     g.onmouseleave = hideTip; g.onclick = () => { hideTip(); detail(g.dataset.id); };
   });
+  const ba = $("#barAll"); if (ba) ba.onclick = () => { window._barAll = !window._barAll; render(); };
+  document.querySelectorAll(".nc").forEach(n => n.onclick = () => detail(n.dataset.id));
   table(); chartsDraw();
+}
+function nowCards(d) {   // 최근 48시간 공개 편 — 지금 조회·1h·3h·벽까지 얼마나
+  const P = d.pass || 2000, v = d.videos.filter(x => x.age_h != null && x.age_h < 48).sort((a, b) => (b.published || "").localeCompare(a.published || ""));
+  if (!v.length) return "";
+  const age = h => h < 1 ? Math.round(h * 60) + "분 전" : h < 24 ? Math.round(h) + "시간 전" : "어제";
+  return `<section class="card"><h2>최근 48시간 공개 편</h2><p class="desc">카드를 누르면 그 편 자세히 · 막대 = 벽 넘음 기준(${fmt(P)})까지</p><div class="now-row">${v.map(x => {
+    const st = x.zero ? `<span class="pill bad">노출 0</span>` : x.views >= P ? `<span class="pill ok">벽 넘음</span>` : x.moving ? `<span class="pill up">▲ 느는 중</span>` : x.age_h < 6 ? `<span class="pill">시험 중</span>` : `<span class="pill">■ 멈춤</span>`;
+    return `<div class="nc${x.views >= P ? " pass" : ""}${x.zero ? " zero" : ""}" data-id="${esc(x.id)}"><div class="h"><span>${esc((x.pub_kst || "").slice(5).replace("-", "/"))} · ${x.len}초 · ${age(x.age_h)}</span>${st}</div>
+      <div class="t">${esc(x.title)}</div><div class="v">${fmt(x.views)}<small>회</small></div>
+      <div class="g">1시간 ${short(x.v1)} · 3시간 ${short(x.v3)} · 6시간 ${short(x.v6)}</div><div class="mt"><b style="width:${Math.min(100, x.views / P * 100).toFixed(1)}%"></b></div></div>`; }).join("")}</div></section>`;
 }
 
 const SHARE = { KAKAO: "카카오톡", COPY_PASTE: "링크 복사", OTHER: "기타", TWITTER: "X(트위터)", GMAIL: "Gmail", FACEBOOK: "페이스북", WHATS_APP: "왓츠앱", LINE: "라인", INSTAGRAM: "인스타그램", NAVER: "네이버", TELEGRAM: "텔레그램", SMS: "문자", DISCORD: "디스코드", REDDIT: "레딧", BAND: "밴드", THREADS: "스레드", DIRECT_SYSTEM_ACTIVITY_DIALOG: "휴대폰 공유 창", SYSTEM_ACTIVITY_DIALOG: "휴대폰 공유 창" };
@@ -406,13 +478,13 @@ let tip;
 function showTip(e, html) { tip = tip || document.body.appendChild(Object.assign(document.createElement("div"), { className: "tip" })); tip.innerHTML = html; tip.style.display = "block"; const x = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; }
 function hideTip() { if (tip) tip.style.display = "none"; }
 function bars(d) {
-  const v = d.videos.slice().sort((a, b) => (b.published || "").localeCompare(a.published || "")); if (!v.length) return "";
+  const v = d.videos.slice().sort((a, b) => (b.published || "").localeCompare(a.published || "")).slice(0, window._barAll ? 1e9 : 20); if (!v.length) return "";
   const P = d.pass || 2000, max = Math.max(...v.map(x => x.views), P * 1.15), pct = n => (n / max * 78).toFixed(2);
   // 막대 칸(track)은 전체 폭의 78%까지만 쓰고, 나머지는 숫자 글자 자리
   let h = `<div class="hb" role="img" aria-label="편별 조회수"><div class="wall" style="left:${pct(P)}%"><span>벽 넘음 기준 ${P.toLocaleString("ko-KR")}</span></div>`;
   for (const x of v) { const pub = (x.pub_kst || "").slice(5).replace("-", "/");
     h += `<div class="row g-b" data-id="${esc(x.id)}" data-t="${esc(x.title)}" data-v="${x.views}" data-p="${esc(pub)}" data-k="${esc(x.key || "")}"><div class="track">
-    <div class="bar" style="width:${pct(x.views)}%;background:var(${isFix(x.fmt) ? "--s3" : "--s1"})"></div><span class="lab">${fmt(x.views)} · ${esc(pub)}${x.key ? " · " + esc(x.key) : ""}</span></div></div>`; }
+    <div class="bar" style="width:${pct(x.views)}%;background:var(${x.zero ? "--crit" : x.views >= P ? "--s3" : "--r250"})"></div><span class="lab">${fmt(x.views)} · ${esc(pub)}${x.key ? " · " + esc(x.key) : ""}</span></div></div>`; }
   return h + `</div>`;
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
@@ -517,7 +589,10 @@ async function showSched() {
   let D;
   try { D = data[SCHED] = data[SCHED] || await (await fetch("data/board.json?" + Date.now())).json(); }
   catch (e) { view.innerHTML = `<section class="card"><h2>예약표</h2><p class="desc">데이터(data/board.json)를 아직 못 받았습니다. 다음 갱신 때 다시 보세요.</p></section>`; return; }
-  const chs = D.channels, today = D.updated.slice(5, 10).replace("-", "/");
+  const today = D.updated.slice(5, 10).replace("-", "/");
+  const live = k => k && k !== "칸 아님";
+  const chs = D.channels.filter(c => D.grid.some(r => !r.past && live((r[c.prof] || {}).kind)));   // 앞으로 칸이 하나도 없는 채널(접은 댕냥)은 열을 뺌
+  const d2 = [0, 1, 2].map(i => { const x = new Date(D.updated.replace(" ", "T")); x.setDate(x.getDate() + i); return String(x.getMonth() + 1).padStart(2, "0") + "/" + String(x.getDate()).padStart(2, "0"); });
   const CLS = { "공개": "c-pub", "예약됨": "c-sch", "예약 대기": "c-wait" };
   const LAB = { "공개": "공개됨", "예약됨": "✓ 유튜브 예약됨", "예약 대기": "⏳ 예약 대기 · 1시간 전 자동 업로드" };
   const firstToday = D.grid.findIndex(r => r.day === today);
@@ -526,11 +601,13 @@ async function showSched() {
   D.grid.forEach((r, i) => {
     for (const c of chs) {
       const x = r[c.prof] || { kind: "빈 칸" };
-      if (!r.past && x.kind === "빈 칸") empty[c.prof] = (empty[c.prof] || 0) + 1;
+      if (!r.past && x.kind === "빈 칸" && d2.includes(r.day)) empty[c.prof] = (empty[c.prof] || 0) + 1;
       if (!r.past && x.kind !== "빈 칸" && x.kind !== "칸 아님" && !next[c.prof]) next[c.prof] = r.day + " " + r.slot;
     }
     if (firstToday > 0 && i < firstToday && !schOld) return;
-    if (r.day !== lastDay) { rows += `<tr class="day"><td colspan="${chs.length + 1}">${esc(r.day)}${r.day === today ? " (오늘)" : ""}</td></tr>`; lastDay = r.day; }
+    if (!chs.some(c => live((r[c.prof] || {}).kind))) return;   // 어느 채널 칸도 아닌 시각은 줄을 안 그림
+    if (r.day !== lastDay) { const wd = "일월화수목금토"[new Date("2026-" + r.day.replace("/", "-")).getDay()];
+      rows += `<tr class="day${r.day === today ? " today" : ""}"><td colspan="${chs.length + 1}">${esc(r.day)} (${wd})${r.day === today ? " · 오늘" : ""}</td></tr>`; lastDay = r.day; }
     const nowCls = !r.past && !nowDone ? (nowDone = true, " now") : "";
     rows += `<tr class="${r.past ? "past" : ""}${nowCls}"><td class="tm"><b>${esc(r.slot)}</b>${nowCls ? `<span>다음 칸</span>` : ""}</td>`;
     for (const c of chs) {
@@ -538,24 +615,23 @@ async function showSched() {
       if (x.kind === "칸 아님") { rows += "<td><span class='dim'>·</span></td>"; continue; }
       if (x.kind === "빈 칸") { rows +=`<td>${r.past ? "<span class='dim'>–</span>" : `<div class="cell c-empty"><div class="k">빈 칸</div></div>`}</td>`; continue; }
       const meta = [x.key, x.views != null ? fmt(x.views) + "회" : ""].filter(Boolean).map(esc).join(" · ");
-      rows += `<td><div class="cell ${CLS[x.kind] || ""}"><div class="k">${esc(LAB[x.kind] || x.kind)}</div>${esc(x.title || "(제목 미정)")}${meta ? `<div class="m">${meta}</div>` : ""}${x.fmt ? `<div style="margin-top:3px">${fmtTag(x.fmt, x.made)}</div>` : ""}</div></td>`;
+      rows += `<td><div class="cell ${CLS[x.kind] || ""}"><div class="k">${esc(LAB[x.kind] || x.kind)}</div>${esc(x.title || "(제목 미정)")}${meta ? `<div class="m">${meta}</div>` : ""}</div></td>`;
     }
     rows += `</tr>`;
   });
   const kpis = chs.map(c => `<div class="card kpi"><div class="lab">${esc(c.name)} 다음 공개</div><div class="val">${next[c.prof] ? esc(next[c.prof].slice(6)) : "없음"}</div>
-      <div class="sub">${next[c.prof] ? esc(next[c.prof].slice(0, 5)) + " · " : ""}유튜브 예약 ${c.scheduled.length} · 예약 대기 ${(c.pending || []).length} · <span class="${empty[c.prof] ? "lo" : ""}">앞으로 빈 칸 ${empty[c.prof] || 0}</span></div></div>`).join("");
+      <div class="sub">${next[c.prof] ? esc(next[c.prof].slice(0, 5)) + " · " : ""}유튜브 예약 ${c.scheduled.length} · 예약 대기 ${(c.pending || []).length} · <span class="${empty[c.prof] ? "lo" : ""}">이틀 안 빈 칸 ${empty[c.prof] || 0}</span></div></div>`).join("");
   const list = (title, desc, arr, up) => `<section class="card"><h2>${title} (${arr.length})</h2><p class="desc">${desc}</p><div class="sch"><table><thead><tr><th class="tm">칸</th><th style="width:96px">채널</th><th>제목</th>${up ? `<th class="tm">올라갈 때</th>` : ""}<th style="width:104px">방식</th></tr></thead><tbody>${
     arr.map(s => `<tr><td class="tm">${esc(s.at)}</td><td>${esc(s.c.name)}</td><td>${esc(s.title)}${s.key ? `<div class="dim" style="font-size:12px">${esc(s.key)}</div>` : ""}</td>${up ? `<td class="tm">${esc(s.up)}</td>` : ""}<td>${fmtTag(s.fmt, s.made)}</td></tr>`).join("") || `<tr><td colspan="5" class="dim">없음</td></tr>`}</tbody></table></div></section>`;
   const sch = chs.flatMap(c => c.scheduled.map(s => ({ ...s, c }))).sort((a, b) => a.at.localeCompare(b.at));
   const pend = chs.flatMap(c => (c.pending || []).map(s => ({ ...s, c }))).sort((a, b) => a.at.localeCompare(b.at));
   view.innerHTML = `<div class="grid kpis3">${kpis}</div>
   <section class="card" style="margin-top:12px">
-    <h2>예약표 현황 — 하루 3칸 05:20 · 11:20 · 17:20 (+ 추가 칸)</h2><p class="desc">오늘부터 일주일 · 유튜브에 실제로 있는 편 + 작업 스케줄러의 예약 대기(영상은 다 됐고 칸 1시간 전 자동 업로드) · 갱신 ${esc(D.updated.slice(5))}</p>
+    <h2>예약표 — 애기입장 06·12·18시 · 외국인시점 05:30·11:30·17:30</h2><p class="desc">오늘부터 일주일 · 유튜브에 실제로 있는 편 + 작업 스케줄러의 예약 대기(영상은 다 됐고 칸 1시간 전 자동 업로드) · 갱신 ${esc(D.updated.slice(5))}</p>
     ${firstToday > 0 ? `<div class="tools" style="margin:0 0 10px"><button class="tab" id="schOld">${schOld ? "어제 칸 접기" : "어제 칸도 보기"}</button></div>` : ""}
     <div class="sch"><table><thead><tr><th class="tm">칸</th>${chs.map(c => `<th>${esc(c.name)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
     <div class="sch-legend"><span><i style="background:var(--chip)"></i>공개됨(조회수)</span><span><i style="background:rgba(42,120,214,0.18)"></i>✓ 유튜브 예약됨 — 공개 시각이 걸린 편</span>
       <span><i style="background:rgba(250,178,25,0.28)"></i>⏳ 예약 대기 — 칸 1시간 전 자동 업로드</span><span><i style="border:1px dashed var(--crit)"></i>빈 칸 — 채울 편 없음</span></div>
-    <p class="desc" style="margin:8px 0 0">칸 아래 표시 — 방식(이름 앞 날짜 = 고치거나 점검한 날): <span class="fmt anal">11/26 분석 반영</span> 댕냥 AI 해설 첫 문장만+원래 소리·애기 첫 1초 상대+질문 첫 자막·외국인 친절·보답 소재 · <span class="fmt fix">✓ 11/25 점검 소재</span> 소재 기준 바꿈 · <span class="fmt fix">✓ 11/21 벽 수리</span> 위 제목을 결과 직전에서 끊기·0초 얼굴 크게·0초부터 소리 · <span class="fmt new">11/20 새 꼴</span> · <span class="fmt old">11/19 진단 반영 · 11/18 첫판</span> 예전 꼴. <b>만듦</b> = 그 영상 파일을 마지막으로 렌더한 때.</p>
   </section>
   ${list("✓ 유튜브에 예약된 편", "유튜브에 올라가 공개 시각이 걸려 있음 — 그 시각에 자동 공개", sch)}
   ${list("⏳ 가지고 있는 예약 대기 편", "영상은 다 됐지만 유튜브엔 아직 없음 — 칸 1시간 전에 자동으로 올라가 예약됨", pend, true)}`;
